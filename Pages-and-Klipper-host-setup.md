@@ -30,7 +30,8 @@ it does not start a print or establish a synchronized job.
 The host was accessed as `fly` over SSH after independently verifying its
 ED25519 host-key fingerprint and authorizing a dedicated public key. The
 reported Klipper version was `v0.13.0-820-g0cee841e3-dirty` and Moonraker
-reported `v0.9.3-0-g71f9e67`.
+reported `v0.9.3-0-g71f9e67`. After installation, the dedicated key was
+removed from the host's `authorized_keys` and from the computer.
 
 The following changes were made while the printer reported idle and all
 available heater targets were zero:
@@ -66,8 +67,9 @@ curl 'http://<klipper-host>:7125/printer/objects/query?robot_motion_bridge'
 The extra exposes `robot_motion/stream` through Klipper's API-server bulk
 subscription mechanism. Its records describe retained queued and historical
 trap-queue moves in Klipper print time. Delivery, retention, future lead time,
-clock mapping and synchronized start are not guaranteed. No motion-stream or
-robot execution test was performed during installation.
+clock mapping and synchronized start are not guaranteed. A read-only
+subscription returned the expected header; no motion records or robot
+execution were tested during installation.
 
 **Do not use this exporter to command a robot or run synchronized prints.**
 It is a read-only prototype; live following, coordinated stopping, clock
