@@ -79,11 +79,21 @@ policies to force embedding.
 
 The native dashboard displays read-only Klipper temperatures and heater
 targets, up to three minutes of Moonraker temperature history, fan speeds,
-macro names, and the current `M220` speed and `M221` extrusion factors.
-Sensor and macro availability depends on the Klipper configuration. Missing
-Moonraker history is reported separately from current telemetry. These
-readings do not provide controls for changing printer parameters or running
-macros; job staging, the planning check, and stop requests remain separate.
+and print statistics including speed, flow, filament used, layers, elapsed
+time and available estimates. Colored markers beside the temperature readings
+match the graph. The dashboard does not list or run macros.
+
+Speed is Klipper's reported toolhead velocity, which may be zero for
+extrusion-only motion. Flow is calculated from reported extruder velocity and
+the configured active filament diameter; retraction is shown as zero flow.
+The remaining-time estimate uses file progress and is approximate; the slicer
+time is the file's estimated total, and ETA is omitted while paused. Layers and
+slicer estimates are shown only when supplied by Klipper or file metadata.
+These are Klipper job statistics, not proof of robot synchronization. Missing
+Moonraker history or metadata is reported separately from current telemetry.
+These readings do not provide controls for changing printer parameters or
+running macros; job staging, the planning check, and stop requests remain
+separate.
 
 Fluidd and Mainsail can still issue commands directly to Klipper, including
 from their own browser tabs. **Reserve non-emergency changes there for when no
