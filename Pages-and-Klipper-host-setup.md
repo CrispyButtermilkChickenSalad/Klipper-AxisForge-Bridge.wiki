@@ -18,7 +18,7 @@ the motion bridge, or synchronized job control.
 Run the dashboard on the ROS 2/AxisForge computer. Set `MOONRAKER_URL` to
 `http://<klipper-host>:7125` and `AXISFORGE_GCODE_ROOT` to an existing,
 writable AxisForge G-code directory before starting the service. See the
-repository README for installation and the remaining optional settings.
+[dashboard guide](Dashboard-guide) for installation and optional settings.
 The dashboard binds to `127.0.0.1` by default; do not expose it to a network
 without authentication, TLS, and appropriate access controls.
 

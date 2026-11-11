@@ -1,0 +1,116 @@
+# Dashboard configuration and safety
+
+## Host layout
+
+The recommended layout keeps Klipper and Moonraker on the FLY-MINI-Pad and runs
+ROS 2, AxisForge and the dashboard on a separate Ubuntu 22.04 64-bit computer.
+Set `MOONRAKER_URL` to the MiniPad's network address.
+
+[Mellow's FLY-MINI-Pad specifications](https://mellow.klipper.cn/docs/ProductDoc/SBC/fly-mini-pad/)
+list an Allwinner H3 quad-core Cortex-A7 and 512 MB RAM, with FlyOS-Fast and
+Klipper preinstalled. ROS 2 Humble targets Ubuntu Jammy 64-bit; arm32 is
+Tier 3/source-build only ([ROS platform matrix](https://www.ros.org/reps/rep-2000.html)).
+With the limited memory, custom OS, and AxisForge's NumPy, SciPy and Robotics
+Toolbox dependencies, running AxisForge on the MiniPad is not a practical or
+supported setup. A conventional x86-64 Ubuntu 22.04 host with at least 8 GB
+RAM is a practical starting recommendation, not an AxisForge minimum.
+
+## Run the dashboard
+
+Install `rosbridge_server` for the ROS distribution used by AxisForge. In one
+terminal, source ROS, the AxisForge virtual environment if needed, and its
+workspace, then launch rosbridge:
+
+```bash
+source /opt/ros/humble/setup.bash
+source /path/to/AxisForge/.venv/bin/activate
+source /path/to/AxisForge/install/setup.bash
+ros2 launch rosbridge_server rosbridge_websocket_launch.xml
+```
+
+In another terminal, clone this repository and install its requirements in a
+virtual environment:
+
+```bash
+git clone https://github.com/CrispyButtermilkChickenSalad/Klipper-ROS2-Bridge.git
+cd Klipper-ROS2-Bridge
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+source /opt/ros/humble/setup.bash
+source /path/to/AxisForge/install/setup.bash
+export MOONRAKER_URL='http://<klipper-host>:7125'
+export AXISFORGE_GCODE_ROOT=/path/to/AxisForge/src/print_control/gcode
+uvicorn bridge_dashboard.app:app --host 127.0.0.1 --port 8080
+```
+
+Use your actual paths and ROS distribution. The AxisForge launch command must
+also have its own runtime dependencies available. The dashboard starts
+`axisforge_bringup/ur_master.launch.py` with the selected file, optional
+config and dry-run flag. Open `http://127.0.0.1:8080`.
+
+The service binds to loopback by default. Do not expose it to a network without
+authentication, TLS and appropriate access controls.
+
+## Environment settings
+
+| Variable | Purpose |
+| --- | --- |
+| `MOONRAKER_URL` | Moonraker address; default `http://127.0.0.1:7125`. |
+| `MOONRAKER_API_KEY` | API key if Moonraker requires one. |
+| `ROSBRIDGE_URL` | rosbridge WebSocket URL; default `ws://127.0.0.1:9090`. |
+| `AXISFORGE_GCODE_ROOT` | Existing writable AxisForge G-code directory. |
+| `AXISFORGE_CONFIG` | Optional AxisForge calibration YAML. |
+| `AXISFORGE_LAUNCH_PACKAGE`, `AXISFORGE_LAUNCH_FILE`, `ROS2_COMMAND` | Override the AxisForge launch target or executable. |
+| `FLUIDD_URL`, `MAINSAIL_URL` | Add tabs for the respective printer UIs. |
+| `PRINTER_UI_URL` | Configure one generic printer UI tab. With Moonraker on port 7125, the dashboard otherwise guesses the same host's root URL. Override it for custom ports or proxies. |
+| `ALPS_LOGGER_URL` | Override the default ALPS Logger URL. |
+
+Printer tools and ALPS open inside the local dashboard when their sites and the
+browser allow framing. Each has an **Open in new tab** fallback. An HTTPS
+dashboard cannot embed an HTTP printer UI. ALPS Web Serial may require a
+secure context and may be restricted in an embedded frame; use the separate
+tab if connection permissions fail. Do not weaken the sites' security
+policies to force embedding.
+
+The GitHub Pages site is currently a static launcher. It stores printer URLs in
+the browser and opens the tools separately. It cannot itself run Python, ROS 2,
+rosbridge, or a motion coordinator. A future static frontend could reach a
+separately running local service, subject to HTTPS/mixed-content, browser
+private-network, CORS, WebSocket, authentication and authorization constraints.
+The current Pages launcher is not configured to use the dashboard API.
+
+## Workflow and safety
+
+Uploading a `.gcode` file stages it in `AXISFORGE_GCODE_ROOT` and uploads it
+to Moonraker. Upload is not preflight and does not start either system. The
+AxisForge planning check is dry-run only. Live starts and synchronized
+calibration are disabled.
+
+AxisForge currently calculates an extrusion profile and publishes
+`/stepper/speed` and `/stepper/move`, expecting a ROS subscriber such as its
+Portenta firmware. The dashboard does not stream those messages to Klipper.
+Klipper should own extrusion in the intended architecture, but the
+Klipper-timed robot follower and shared timeline are not implemented. HTTP
+G-code streaming is not a deterministic substitute.
+
+The read-only exporter reports retained queued and historical trap-queue
+segments in Klipper print time. It does not provide guaranteed completeness,
+future lead time, clock mapping, synchronized start or safe robot control.
+The AxisForge fork's experimental adapter is offline-only. Integrating a
+real follower needs a validated clock transform, coordinated start/stop,
+calibrated robot frame and continuous timestamped controller, among other
+requirements. Do not use the exporter to command a robot or run synchronized
+prints.
+
+The dashboard's stop request publishes AxisForge's `/kb/shutdown` and waits for
+its process to exit. Its emergency-stop control requests Klipper shutdown and
+AxisForge cancellation independently; either may still require a hardware
+stop. These controls are not substitutes for the UR pendant, physical E-stop,
+workspace checks or an operator present at the machine.
+
+## Tests
+
+```bash
+python -m unittest discover -s tests
+```
