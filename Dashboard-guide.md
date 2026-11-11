@@ -1,5 +1,9 @@
 # Dashboard configuration and safety
 
+The project aims to synchronize G-code jobs between an AxisForge-controlled
+robot and a Klipper toolhead. That synchronization is not implemented: the
+dashboard stages the same file for both systems but cannot run them together.
+
 ## Host layout
 
 The recommended layout keeps Klipper and Moonraker on the FLY-MINI-Pad and runs
@@ -72,6 +76,24 @@ dashboard cannot embed an HTTP printer UI. ALPS Web Serial may require a
 secure context and may be restricted in an embedded frame; use the separate
 tab if connection permissions fail. Do not weaken the sites' security
 policies to force embedding.
+
+The native dashboard displays read-only Klipper temperatures and heater
+targets, up to three minutes of Moonraker temperature history, fan speeds,
+macro names, and the current `M220` speed and `M221` extrusion factors.
+Sensor and macro availability depends on the Klipper configuration. Missing
+Moonraker history is reported separately from current telemetry. These
+readings do not provide controls for changing printer parameters or running
+macros; job staging, the planning check, and stop requests remain separate.
+
+Fluidd and Mainsail can still issue commands directly to Klipper, including
+from their own browser tabs. **Reserve non-emergency changes there for when no
+print is running.** The warning in the embedded printer tab is advisory and
+does not block those controls; use emergency stops whenever needed. The bridge
+does not synchronize live parameter changes:
+`M220` changes Klipper's feed rate but does not update AxisForge's robot path
+or timing. `M221` changes extrusion, not robot motion. Commands in uploaded
+G-code and macros can also change settings without passing through this
+dashboard.
 
 The GitHub Pages site is currently a static launcher. It stores printer URLs in
 the browser and opens the tools separately. It cannot itself run Python, ROS 2,

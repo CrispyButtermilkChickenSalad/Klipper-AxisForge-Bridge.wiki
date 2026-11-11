@@ -12,6 +12,10 @@ that browser's local storage. The ALPS Logger link is preconfigured.
 
 The Pages site is a static launcher. It does not host the local dashboard, ROS 2,
 the motion bridge, or synchronized job control.
+Fluidd and Mainsail remain capable of controlling Klipper directly; reserve
+non-emergency changes for when no print is running, and use emergency stops
+whenever needed. The bridge does not coordinate live parameter changes with
+AxisForge.
 
 ## Local dashboard connection
 
