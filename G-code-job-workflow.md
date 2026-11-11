@@ -30,7 +30,7 @@ emergency stops accessible. The dashboard is not a safety system.
 
 The experimental Klipper exporter is read-only and optional for the upload
 and planning steps below. Installing it does not enable synchronized printing.
-The [GitHub Pages launcher](https://crispybuttermilkchickensalad.github.io/Klipper-ROS2-Bridge/)
+The [GitHub Pages launcher](https://crispybuttermilkchickensalad.github.io/Klipper-AxisForge-Bridge/)
 only opens tools; use the **local dashboard** for this workflow.
 
 ## 2. Open the dashboard and check connections

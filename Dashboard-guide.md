@@ -7,18 +7,17 @@ See the [G-code job workflow](G-code-job-workflow) for the available steps.
 
 ## Host layout
 
-The recommended layout keeps Klipper and Moonraker on the FLY-MINI-Pad and runs
-ROS 2, AxisForge and the dashboard on a separate Ubuntu 22.04 64-bit computer.
-Set `MOONRAKER_URL` to the MiniPad's network address.
+Run Klipper and Moonraker on a compatible Linux host, and run ROS 2, AxisForge
+and the dashboard on a system with the required ROS and robot-driver
+dependencies. These may be separate computers. Set `MOONRAKER_URL` to the
+reachable Moonraker address.
 
-[Mellow's FLY-MINI-Pad specifications](https://mellow.klipper.cn/docs/ProductDoc/SBC/fly-mini-pad/)
-list an Allwinner H3 quad-core Cortex-A7 and 512 MB RAM, with FlyOS-Fast and
-Klipper preinstalled. ROS 2 Humble targets Ubuntu Jammy 64-bit; arm32 is
-Tier 3/source-build only ([ROS platform matrix](https://www.ros.org/reps/rep-2000.html)).
-With the limited memory, custom OS, and AxisForge's NumPy, SciPy and Robotics
-Toolbox dependencies, running AxisForge on the MiniPad is not a practical or
-supported setup. A conventional x86-64 Ubuntu 22.04 host with at least 8 GB
-RAM is a practical starting recommendation, not an AxisForge minimum.
+A separate 64-bit ROS computer is generally the safer starting point when a
+printer host has limited memory or a printer-specific OS. ROS distribution and
+architecture support vary; see the [ROS platform matrix](https://www.ros.org/reps/rep-2000.html)
+and AxisForge's prerequisites. A conventional x86-64 Ubuntu 22.04 computer
+with at least 8 GB RAM is a practical starting recommendation for ROS 2
+Humble, not an AxisForge minimum.
 
 ## Run the dashboard
 
@@ -37,8 +36,8 @@ In another terminal, clone this repository and install its requirements in a
 virtual environment:
 
 ```bash
-git clone https://github.com/CrispyButtermilkChickenSalad/Klipper-ROS2-Bridge.git
-cd Klipper-ROS2-Bridge
+git clone https://github.com/CrispyButtermilkChickenSalad/Klipper-AxisForge-Bridge.git
+cd Klipper-AxisForge-Bridge
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -53,6 +52,8 @@ Use your actual paths and ROS distribution. The AxisForge launch command must
 also have its own runtime dependencies available. The dashboard starts
 `axisforge_bringup/ur_master.launch.py` with the selected file, optional
 config and dry-run flag. Open `http://127.0.0.1:8080`.
+See [AxisForge connection](AxisForge-connection) for the ROS connection,
+launch environment and experimental follower limitations.
 
 The service binds to loopback by default. Do not expose it to a network without
 authentication, TLS and appropriate access controls.
@@ -147,3 +148,11 @@ workspace checks or an operator present at the machine.
 ```bash
 python -m unittest discover -s tests
 ```
+
+## Validation notes
+
+The Klippy exporter startup and subscription header were checked on a Mellow
+FLY-MINI-Pad; see the [Klipper setup validation notes](Pages-and-Klipper-host-setup#validation-notes).
+That host has an Allwinner H3 and 512 MB RAM, so it is not a practical
+starting point for this AxisForge/ROS workload. ROS 2, AxisForge planning and
+robot execution were not validated on the target hardware.
