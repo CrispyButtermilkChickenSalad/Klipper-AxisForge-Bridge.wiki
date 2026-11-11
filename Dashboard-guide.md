@@ -3,6 +3,7 @@
 The project aims to synchronize G-code jobs between an AxisForge-controlled
 robot and a Klipper toolhead. That synchronization is not implemented: the
 dashboard stages the same file for both systems but cannot run them together.
+See the [G-code job workflow](G-code-job-workflow) for the available steps.
 
 ## Host layout
 
