@@ -1,18 +1,30 @@
-Welcome to the Klipper-AxisForge Bridge wiki!
+# Klipper–AxisForge Bridge wiki
 
-A local dashboard that coordinates a Klipper/Moonraker host (extrusion, heaters, master timeline) with an AxisForge ROS 2 worker driving a UR16e. A/B/C are absolute degrees about X/Y/Z; Klipper ignores them and the robot executes them.
+A local dashboard that coordinates a **Klipper/Moonraker** host (extrusion,
+heaters, master timeline) with an **AxisForge** ROS 2 worker driving a UR16e.
+Klipper owns the XYZ/ABC/E timeline; the robot follows timestamped joint
+trajectories. A/B/C are absolute degrees about X/Y/Z; Klipper has no such axes
+and ignores them, the robot executes them.
 
-**Current documentation**
+## Start here
 
-- [Architecture](Architecture)
-- [Setup](Setup)
-- [Workflow](Workflow) (bed probe, preflight, synchronized start)
+1. [Architecture](Architecture) – components, ownership, clock model, interlocks
+2. [Setup](Setup) – network, Klipper host, ROS host, environment variables
+3. [Bed probing and calibration](Bed-probing-and-calibration) – robot connection, TCP, ALPS scale, bed mesh
+4. [Workflow](Workflow) – upload → preflight → synchronized start
+
+## Reference
+
+- [Operations and recovery](Operations-and-recovery) – aborts, heaters, clock checks, leases
+- [Dashboard reference](Dashboard-reference) – tabs, telemetry, APIs, Pages launcher
 - [Troubleshooting](Troubleshooting)
 - [Testing](Testing)
+- [Optional Klippy exporter](Klipper-exporter) – read-only, not used by synchronized jobs
+- Protocol details: [docs/synchronized-jobs.md](https://github.com/CrispyButtermilkChickenSalad/Klipper-AxisForge-Bridge/blob/main/docs/synchronized-jobs.md)
 
-**Earlier pages** (predate synchronized jobs; partly outdated)
+Companion project: [AxisForge wiki](https://github.com/CrispyButtermilkChickenSalad/AxisForge/wiki).
 
-- [Pages and Klipper setup](Pages-and-Klipper-host-setup)
-- [AxisForge connection](AxisForge-connection)
-- [Dashboard configuration and safety](Dashboard-guide)
-- [G-code job workflow](G-code-job-workflow)
+**Safety:** this software is not a safety system. Keep the UR pendant and physical
+E-stop reachable and an operator present. Independent speed override and mid-job
+resume are unsupported; live tracking, pressure advance and print quality need
+physical validation.

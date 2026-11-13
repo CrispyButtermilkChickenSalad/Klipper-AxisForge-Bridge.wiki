@@ -4,7 +4,7 @@
 
 Both hosts must reach each other (same LAN or hotspot). Wired Ethernet is
 preferred; hotspot/Wi-Fi limits clock-timing profiles (see
-[clock profiles](https://github.com/CrispyButtermilkChickenSalad/Klipper-AxisForge-Bridge/blob/import-axisforge-config/docs/synchronized-jobs.md)). Add the dashboard host's IP/subnet to
+[clock profiles](https://github.com/CrispyButtermilkChickenSalad/Klipper-AxisForge-Bridge/blob/main/docs/synchronized-jobs.md)). Add the dashboard host's IP/subnet to
 Moonraker `[authorization] trusted_clients`. An API key is **not** required when
 the client is trusted; otherwise set `MOONRAKER_API_KEY`.
 
@@ -74,6 +74,17 @@ uvicorn.
 | `SYNC_KLIPPER_DELAY_S` | `10` | Start delay (simple sync controller) |
 | `HEATER_CHECK_TIMEOUT_S` | `300` | Preflight heater timeout |
 | `FLUIDD_URL`, `MAINSAIL_URL`, `PRINTER_UI_URL`, `ALPS_LOGGER_URL` | unset | Embedded UI links |
+
+## Security and host layout
+
+The dashboard, Moonraker and rosbridge have no/limited authentication; keep them on
+a trusted network (dashboard and rosbridge default to loopback). Run Klipper on its
+own host and ROS 2 + AxisForge + the dashboard on a 64-bit x86 Ubuntu 22.04 PC
+(8 GB RAM is a practical start); a small SBC such as the FLY MiniPad (512 MB) is
+not suitable for ROS. The dashboard launches `ros2` locally, so it must run in an
+environment with ROS and the AxisForge workspace sourced, and `AXISFORGE_GCODE_ROOT`
+must be a writable local directory. A rosbridge connection alone does not prove the
+robot, calibration or controller is ready.
 
 ## 4. UR robot
 
