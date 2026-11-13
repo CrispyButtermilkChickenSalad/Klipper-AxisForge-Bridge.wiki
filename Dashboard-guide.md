@@ -1,5 +1,8 @@
 # Dashboard configuration and safety
 
+> **Note:** this page was written before synchronized jobs existed. Statements that synchronization is unsupported are outdated; see [Workflow](Workflow), [Architecture](Architecture) and [Setup](Setup) for the current flow.
+
+
 The project aims to synchronize G-code jobs between an AxisForge-controlled
 robot and a Klipper toolhead. That synchronization is not implemented: the
 dashboard stages the same file for both systems but cannot run them together.

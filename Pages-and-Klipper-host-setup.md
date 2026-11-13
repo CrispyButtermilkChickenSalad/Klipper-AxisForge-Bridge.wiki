@@ -1,5 +1,8 @@
 # Pages and Klipper setup
 
+> **Note:** this page was written before synchronized jobs existed. Statements that synchronization is unsupported are outdated; see [Workflow](Workflow), [Architecture](Architecture) and [Setup](Setup) for the current flow.
+
+
 The local dashboard connects to an existing Moonraker instance. The optional
 Klippy exporter is a separate, read-only prototype. Neither installation
 enables synchronized robot printing.

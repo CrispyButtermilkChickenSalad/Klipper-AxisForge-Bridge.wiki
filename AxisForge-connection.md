@@ -1,5 +1,8 @@
 # AxisForge connection
 
+> **Note:** this page was written before synchronized jobs existed. Statements that synchronization is unsupported are outdated; see [Workflow](Workflow), [Architecture](Architecture) and [Setup](Setup) for the current flow.
+
+
 The dashboard uses **rosbridge** for ROS 2 connection and joint-state status.
 It launches AxisForge's existing G-code interpreter locally for a planning-only
 check. This is not a live Klipper-to-robot motion bridge: the two systems

@@ -1,5 +1,8 @@
 # G-code job workflow
 
+> **Note:** this page was written before synchronized jobs existed. Statements that synchronization is unsupported are outdated; see [Workflow](Workflow), [Architecture](Architecture) and [Setup](Setup) for the current flow.
+
+
 This guide covers preparing a G-code job for the AxisForge robot and the
 Klipper toolhead using the local bridge dashboard.
 
