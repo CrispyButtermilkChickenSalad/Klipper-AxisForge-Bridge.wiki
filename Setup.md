@@ -78,13 +78,26 @@ uvicorn.
 ## Security and host layout
 
 The dashboard, Moonraker and rosbridge have no/limited authentication; keep them on
-a trusted network (dashboard and rosbridge default to loopback). Run Klipper on its
-own host and ROS 2 + AxisForge + the dashboard on a 64-bit x86 Ubuntu 22.04 PC
+a trusted network (dashboard and rosbridge default to loopback). A dual-host layout
+runs Klipper on its own host and ROS 2 + AxisForge + the dashboard on a 64-bit x86 Ubuntu 22.04 PC
 (8 GB RAM is a practical start); a small SBC such as the FLY MiniPad (512 MB) is
 not suitable for ROS. The dashboard launches `ros2` locally, so it must run in an
 environment with ROS and the AxisForge workspace sourced, and `AXISFORGE_GCODE_ROOT`
 must be a writable local directory. A rosbridge connection alone does not prove the
 robot, calibration or controller is ready.
+
+A single Ubuntu host can also run Klipper/Moonraker alongside AxisForge and ROS 2.
+This keeps the bridge: it still coordinates extrusion, robot motion and safety
+interlocks. Loopback can remove the hotspot from heartbeat transport, but does
+not guarantee timing or fix blocking software. Windows/WSL sleep, scheduling and
+resource contention remain relevant.
+
+The local Windows installation uses WSL Ubuntu 22.04 with the dashboard at
+`http://127.0.0.1:8080`. Running Klipper here is not a robot-Ethernet-only setup:
+the extruder, heater and ALPS controller MCU(s) still need supported connectivity.
+USB would require WSL passthrough (for example usbipd), with reconnect and timing
+behaviour validated. Do not assume the MiniPad's onboard MCU is USB-accessible.
+Local Klipper migration and long-duration physical printing are not validated.
 
 ## 4. UR robot
 

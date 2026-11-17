@@ -10,7 +10,7 @@ flowchart LR
     Bridge -->|rosbridge ws :9090| ROS[ROS 2 graph]
     Worker --> ROS
     ROS --> UR[UR ROS 2 driver] --> Arm[UR16e]
-    ALPS[ALPS load cell] --> ROS
+    ALPS[ALPS load cell] --> Sensor[Sensor MCU] --> Klipper
 ```
 
 ## Components
@@ -18,10 +18,10 @@ flowchart LR
 | Component | Host | Role |
 | --- | --- | --- |
 | `bridge_dashboard/app.py` | ROS/dashboard PC | FastAPI app, REST API, static UI |
-| `moonraker.py`, `sync_clients.py` | ROS PC Ã¢â€ â€™ Klipper | Moonraker HTTP/WebSocket clients (heartbeat and clock sampling use dedicated sockets) |
+| `moonraker.py`, `sync_clients.py` | ROS PC to Klipper | Moonraker HTTP/WebSocket clients (heartbeat and clock sampling use dedicated sockets) |
 | `workflow.py` | ROS PC | Preflight and synchronized start/stop state machine |
 | `preflight.py`, `gcode_check.py` | ROS PC | G-code validation, file-hash agreement, heater checks |
-| `sync_start.py`, `orientation_index.py` | ROS PC | Arm/start/abort controller; live XYZ Ã¢â€ â€™ ABC lookup |
+| `sync_start.py`, `orientation_index.py` | ROS PC | Arm/start/abort controller; live XYZ-to-ABC lookup |
 | `rosbridge.py` | ROS PC | Robot topics/services via rosbridge |
 | `robot_connection.py` | ROS PC | UR driver supervision and robot-ownership lock |
 | `bed_probe.py`, `load_calibration.py` | ROS PC | Supervises native ALPS bed probe / scale calibration |
@@ -48,6 +48,12 @@ Bridge maps Klipper `print_time` to local monotonic time with five
 request/response samples (smallest RTT; uncertainty = RTT/2 + 1 ms). Mapping is
 refreshed before each run and drift is checked every 2 s. Bridge and worker must
 share one Linux host clock. See [synchronized jobs](https://github.com/CrispyButtermilkChickenSalad/Klipper-AxisForge-Bridge/blob/main/docs/synchronized-jobs.md).
+
+Klipper/Moonraker can share that host or remain separate. Loopback removes one
+transport hop but does not guarantee clock alignment or heartbeat deadlines.
+The current Windows PC uses WSL Linux services and a native browser. The bridge
+is still needed, and local Klipper still needs supported access to all relevant
+extrusion, heater and sensor MCUs. See [host setup](Setup).
 
 ## Safety interlocks
 

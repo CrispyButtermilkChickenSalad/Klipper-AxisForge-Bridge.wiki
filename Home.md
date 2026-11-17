@@ -3,8 +3,9 @@
 A local dashboard that coordinates a **Klipper/Moonraker** host (extrusion,
 heaters, master timeline) with an **AxisForge** ROS 2 worker driving a UR16e.
 Klipper owns the XYZ/ABC/E timeline; the robot follows timestamped joint
-trajectories. A/B/C are absolute degrees about X/Y/Z; Klipper has no such axes
-and ignores them, the robot executes them.
+trajectories. A/B/C are absolute degree offsets from AxisForge's saved Base-frame
+nozzle RPY orientation; Klipper has no such axes and ignores them, while the
+robot executes them.
 
 ## Start here
 

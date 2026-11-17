@@ -54,6 +54,21 @@ execution starts. A failed host check aborts Klipper without sending an
 unknown-session abort to a robot that never received this preflight. Details:
 [heartbeat phases](https://github.com/CrispyButtermilkChickenSalad/Klipper-AxisForge-Bridge/blob/main/docs/synchronized-jobs.md#heartbeats-during-preflight-and-printing).
 
+Heartbeat exchange diagnostics include last/max latency, retries/recovery and
+bridge event-loop delay. Worker diagnostics include lock wait and renewal gap.
+These timings include software scheduling and processing, not just network RTT.
+The dedicated heartbeat socket and continuously drained receive loop address
+notification backlogs; expensive status, configuration and clock work stay off
+the heartbeat path.
+
+**Clock alignment is a separate guard.** The 17 November stationary validation
+with concurrent status traffic exceeded the unchanged 10 ms limit after about
+246 seconds: 10.13 ms reported alignment including 4.18 ms measurement uncertainty.
+This is not evidence that a heartbeat reply timed out, or that a real print
+succeeded. Rate diagnostics exist; a complete fix and long print remain
+unvalidated. See the current
+[synchronization validation notes](https://github.com/CrispyButtermilkChickenSalad/AxisForge/blob/main/docs/synchronized-jobs.md).
+
 ## Live parameter changes
 
 Fluidd/Mainsail can still command Klipper directly. Reserve non-emergency changes
